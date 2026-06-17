@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KawaiiSpace - Secure Social</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #fce4ec;
+            --bg-pattern: #fff0f5;
+            --primary-color: #ff80ab;
+            --primary-hover: #f50057;
+            --secondary-color: #b39ddb;
+            --text-main: #6d4c41;
+            --text-light: #8d6e63;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border-color: #f8bbd0;
+            --glass-blur: blur(12px);
+            --spacing-sm: 10px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --radius: 20px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 128, 171, 0.1) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(179, 157, 219, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 { font-family: 'Fredoka', sans-serif; color: var(--primary-color); }
+        a { text-decoration: none; color: var(--primary-color); font-weight: 600; transition: 0.2s; }
+        a:hover { color: var(--primary-hover); text-decoration: underline; }
+
+        .btn {
+            display: inline-block; padding: 8px 20px; border-radius: 50px; border: none;
+            cursor: pointer; font-family: 'Fredoka', sans-serif; font-size: 0.9rem; transition: 0.2s;
+        }
+        .btn-primary { background: var(--primary-color); color: white; box-shadow: 0 4px 10px rgba(255, 128, 171, 0.4); }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        .btn-secondary { background: white; color: var(--primary-color); border: 2px solid var(--primary-color); }
+        .btn-secondary:hover { background: var(--primary-color); color: white; }
+
+        .glass-panel {
+            background: var(--card-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: 2px solid white; border-radius: var(--radius);
+            box-shadow: 0 8px 20px rgba(255, 192, 203, 0.2);
+        }
+
+        /* ================= AUTH SCREEN ================= */
+        #auth-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            display: flex; align-items: center; justify-content: center; z-index: 2000;
+            background: linear-gradient(135deg, #fff0f5 0%, #e1bee7 100%); overflow-y: auto;
+        }
+        .auth-container {
+            width: 100%; max-width: 400px; padding: var(--spacing-lg); margin: 20px;
+            text-align: center; animation: float 6s ease-in-out infinite;
+        }
+        .form-group { margin-bottom: var(--spacing-md); text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: var(--text-light); }
+        .form-input {
+            width: 100%; padding: 12px 16px; border: 2px solid #f8bbd0; border-radius: 12px;
+            font-family: 'Quicksand', sans-serif; font-size: 1rem; outline: none;
+        }
+        .form-input:focus { border-color: var(--primary-color); }
+        .bot-check { display: flex; align-items: center; gap: 10px; margin: 15px 0; font-size: 0.9rem; background: rgba(255,255,255,0.5); padding: 10px; border-radius: 10px; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+        /* ================= APP SCREEN ================= */
+        #app-screen { display: none; padding-top: 70px; }
+
+        /* Navbar */
+        .navbar {
+            position: fixed; top: 0; left: 0; width: 100%; height: 60px;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color); z-index: 1000;
+            display: flex; align-items: center; justify-content: space-between; padding: 0 var(--spacing-lg);
+        }
+        .logo { font-family: 'Fredoka', sans-serif; font-size: 1.8rem; color: var(--primary-color); }
+        .nav-links { display: flex; gap: var(--spacing-lg); }
+        .nav-links a { color: var(--text-light); }
+        .user-menu { display: flex; align-items: center; gap: var(--spacing-md); }
+        .avatar-small { width: 36px; height: 36px; border-radius: 50%; border: 2px solid white; }
+
+        /* Layout */
+        .container { max-width: 1200px; margin: 0 auto; padding: var(--spacing-lg); display: grid; grid-template-columns: 280px 1fr 280px; gap: var(--spacing-lg); }
+        
+        /* Sidebars (Left & Right) */
+        .sidebar { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+        .profile-card { padding: var(--spacing-lg); text-align: center; }
+        .profile-pic-large {
+            width: 100px; height: 100px; border-radius: 50%; border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(255, 128, 171, 0.3); margin-bottom: var(--spacing-sm); object-fit: cover;
+        }
+
+        /* Feed (Middle) */
+        .feed { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+        .create-post { padding: var(--spacing-md); display: flex; gap: var(--spacing-md); align-items: flex-start; }
+        .post-textarea {
+            width: 100%; background: white; border: 2px dashed var(--border-color); color: var(--text-main);
+            border-radius: 15px; padding: 12px; font-family: 'Quicksand', sans-serif; resize: vertical; min-height: 80px;
+            outline: none;
+        }
+        .post-textarea:focus { border-color: var(--primary-color); background: #fffafb; }
+
+        /* Hashtag Highlighting */
+        .hashtag { color: var(--secondary-color); font-weight: bold; cursor: pointer; }
+
+        .masonry-grid { column-count: 2; column-gap: var(--spacing-md); }
+        .post-card {
+            break-inside: avoid; margin-bottom: var(--spacing-md); overflow: hidden;
+            transition: 0.2s; border: 2px solid white; display: flex; flex-direction: column;
+        }
+        .post-card:hover { transform: translateY(-3px); border-color: var(--primary-color); }
+        .post-header { padding: 12px; display: flex; align-items: center; gap: 10px; }
+        .post-content img { width: 100%; height: auto; display: block; }
+        .post-body-text { padding: 12px; font-size: 0.95rem; color: var(--text-main); background: rgba(255,255,255,0.5); }
+
+        /* Group Chat (Right Sidebar) */
+        .chat-panel {
+            padding: var(--spacing-md); display: flex; flex-direction: column; height: 500px;
+        }
+        .chat-header {
+            border-bottom: 2px solid #f8bbd0; padding-bottom: 10px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .chat-messages {
+            flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px;
+        }
+        .message {
+            padding: 8px 12px; border-radius: 12px; font-size: 0.85rem; max-width: 85%; word-wrap: break-word;
+        }
+        .msg-other { background: white; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .msg-me { background: var(--primary-color); color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        .chat-input-area { display: flex; gap: 5px; margin-top: 10px; }
+        .chat-input {
+            flex-grow: 1; border: 1px solid var(--border-color); border-radius: 20px; padding: 8px 12px; outline: none;
+        }
+
+        /* Friend List (Left Sidebar) */
+        .friend-item {
+            display: flex; align-items: center; gap: 10px; padding: 8px;
+            border-bottom: 1px solid rgba(0,0,0,0.05); transition: 0.2s;
+        }
+        .friend-item:hover { background: rgba(255,255,255,0.5); }
+        .friend-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid white; }
+        
+        /* Search Friends */
+        .friend-search { margin-bottom: 10px; position: relative; }
+        .friend-search input { width: 100%; padding: 8px 12px 8px 30px; border-radius: 15px; border: 1px solid var(--border-color); outline: none; }
+        .friend-search i { position: absolute; left: 10px; top: 10px; color: #ccc; }
+        .add-friend-btn { margin-left: auto; font-size: 0.8rem; color: var(--primary-color); cursor: pointer; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; background: white; color: var(--primary-color);
+            padding: 15px 25px; border-radius: 50px; font-weight: bold; box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transform: translateY(100px); opacity: 0; transition: 0.3s; z-index: 3000; border: 2px solid var(--primary-color);
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        .hidden { display: none !important; }
+        @media (max-width: 1000px) { 
+            .container { grid-template-columns: 1fr; } 
+            .sidebar { display: none; } /* Hide sidebars on mobile for simplicity */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= AUTH SCREEN ================= -->
+    <section id="auth-screen">
+        <div id="login-form" class="auth-container glass-panel">
+            <h2 class="auth-title">Welcome to KawaiiSpace!</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group"><input type="text" id="login-user" class="form-input" placeholder="Username" required></div>
+                <div class="form-group"><input type="password" id="login-pass" class="form-input" placeholder="Password" required></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+            </form>
+            <div style="margin-top:15px;">
+                <a href="#" onclick="toggleAuth('signup')">Sign Up</a>
+            </div>
+        </div>
+
+        <div id="signup-form" class="auth-container glass-panel hidden">
+            <h2 class="auth-title">Join the Club!</h2>
+            <form onsubmit="handleSignup(event)">
+                <div class="form-group"><input type="text" id="signup-user" class="form-input" placeholder="Username" required></div>
+                <div class="form-group"><input type="password" id="signup-pass" class="form-input" placeholder="Password" required></div>
+                <div class="bot-check"><input type="checkbox" required><label>I am not a robot 🤖</label></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
+            </form>
+            <div style="margin-top:15px;"><a href="#" onclick="toggleAuth('login')">Log In</a></div>
+        </div>
+    </section>
+
+    <!-- ================= MAIN APP ================= -->
+    <section id="app-screen">
+        <header class="navbar">
+            <a href="#" class="logo"><i class="fa-solid fa-cloud-moon"></i> KawaiiSpace</a>
+            <nav class="nav-links">
+                <a href="#"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="#"><i class="fa-solid fa-users"></i> Groups</a>
+            </nav>
+            <div class="user-menu">
+                <a href="#" onclick="handleLogout()">Log Out</a>
+                <img src="https://picsum.photos/seed/me/100/100" class="avatar-small" id="nav-avatar">
+            </div>
+        </header>
+
+        <div class="container">
+            
+            <!-- LEFT SIDEBAR: Friends -->
+            <aside class="sidebar">
+                <div class="glass-panel profile-card">
+                    <img src="https://picsum.photos/seed/me/200/200" class="profile-pic-large" id="sidebar-avatar">
+                    <h3 id="display-name">User</h3>
+                    <button class="btn btn-secondary" style="width:100%; margin-top:10px; font-size:0.8rem;">Edit Profile</button>
+                </div>
+
+                <div class="glass-panel" style="padding: var(--spacing-md);">
+                    <h4 style="margin-bottom:10px;">Find Friends 👯‍♀️</h4>
+                    <div class="friend-search">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="friend-search-input" placeholder="Search users..." onkeyup="searchFriends()">
+                    </div>
+                    <div id="friend-list">
+                        <!-- Friend results go here -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- CENTER: Feed -->
+            <main class="feed">
+                <div class="glass-panel create-post">
+                    <img src="https://picsum.photos/seed/me/100/100" class="avatar-small" style="width:40px;">
+                    <div style="flex-grow:1;">
+                        <textarea class="post-textarea" id="postInput" placeholder="What's happening? Try #hashtags!"></textarea>
+                        <div style="display:flex; justify-content:flex-end;">
+                            <button class="btn btn-primary" onclick="createPost()">Post</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="masonry-grid" id="feedGrid">
+                    <!-- Posts go here -->
+                </div>
+            </main>
+
+            <!-- RIGHT SIDEBAR: Group Chat -->
+            <aside class="sidebar">
+                <div class="glass-panel chat-panel">
+                    <div class="chat-header">
+                        <h4><i class="fa-solid fa-comments"></i> Bestie Squad 💖</h4>
+                        <span style="font-size:0.8rem; color:#4caf50;">● Online</span>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message msg-other"><strong>PastelDream:</strong> Hey guys! Did you see the new update?</div>
+                        <div class="message msg-other"><strong>NeonCat:</strong> Yes! The stickers are so cute!! 😻</div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" class="chat-input" placeholder="Type a message..." onkeypress="handleChatKey(event)">
+                        <button class="btn btn-primary" style="padding: 5px 15px;" onclick="sendMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <div class="glass-panel" style="padding: var(--spacing-md);">
+                    <h4>Trending Hashtags 🔥</h4>
+                    <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:10px;">
+                        <span class="btn btn-secondary" style="font-size:0.8rem; padding:4px 10px;">#kawaii</span>
+                        <span class="btn btn-secondary" style="font-size:0.8rem; padding:4px 10px;">#art</span>
+                        <span class="btn btn-secondary" style="font-size:0.8rem; padding:4px 10px;">#cute</span>
+                        <span class="btn btn-secondary" style="font-size:0.8rem; padding:4px 10px;">#vibes</span>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </section>
+
+    <div id="toast" class="toast">Action Successful!</div>
+
+    <script>
+        // State & Data
+        let currentUser = localStorage.getItem('kawaiiUser') || "Guest";
+        const mockUsers = [
+            { id: 1, name: 'BunnyLover', img: 'https://picsum.photos/seed/bunny/50/50' },
+            { id: 2, name: 'StarDust', img: 'https://picsum.photos/seed/star/50/50' },
+            { id: 3, name: 'PinkPrincess', img: 'https://picsum.photos/seed/pink/50/50' },
+            { id: 4, name: 'GamerGirl', img: 'https://picsum.photos/seed/game/50/50' },
+        ];
+        let myFriends = []; // Stores names of friends
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('isLoggedIn')) {
+                showApp();
+                renderFriends(mockUsers);
+                renderFeed();
+            } else {
+                document.getElementById('auth-screen').style.display = 'flex';
+            }
+            document.getElementById('display-name').innerText = currentUser;
+        });
+
+        // Auth
+        function toggleAuth(view) {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('signup-form').classList.add('hidden');
+            document.getElementById(view + '-form').classList.remove('hidden');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value;
+            if(user) {
+                currentUser = user;
+                localStorage.setItem('kawaiiUser', user);
+                localStorage.setItem('isLoggedIn', 'true');
+                document.getElementById('auth-screen').style.display = 'none';
+                showApp();
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            handleLogin(e); // Simple signup logic
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('isLoggedIn');
+            location.reload();
+        }
+
+        function showApp() {
+            document.getElementById('app-screen').style.display = 'block';
+        }
+
+        // ================= FRIENDS SYSTEM =================
+        function renderFriends(users) {
+            const list = document.getElementById('friend-list');
+            list.innerHTML = '';
+            
+            users.forEach(u => {
+                const isFriend = myFriends.includes(u.name);
+                const div = document.createElement('div');
+                div.className = 'friend-item';
+                div.innerHTML = `
+                    <img src="${u.img}" class="friend-avatar">
+                    <span style="font-weight:bold; font-size:0.9rem;">${u.name}</span>
+                    ${isFriend 
+                        ? '<span style="font-size:0.8rem; color:#4caf50;"><i class="fa-solid fa-check"></i></span>' 
+                        : `<span class="add-friend-btn" onclick="addFriend('${u.name}')">Add +</span>`
+                    }
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function searchFriends() {
+            const query = document.getElementById('friend-search-input').value.toLowerCase();
+            const filtered = mockUsers.filter(u => u.name.toLowerCase().includes(query));
+            renderFriends(filtered);
+        }
+
+        function addFriend(name) {
+            if (!myFriends.includes(name)) {
+                myFriends.push(name);
+                showToast(`Added ${name} as a friend! 💕`);
+                searchFriends(); // Re-render to show checkmark
+                
+                // Add a system message to chat
+                const chatBox = document.getElementById('chatMessages');
+                const sysMsg = document.createElement('div');
+                sysMsg.style.textAlign = 'center';
+                sysMsg.style.fontSize = '0.75rem';
+                sysMsg.style.color = '#aaa';
+                sysMsg.style.margin = '5px 0';
+                sysMsg.innerText = `You are now friends with ${name}`;
+                chatBox.appendChild(sysMsg);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+        }
+
+        // ================= FEED & HASHTAGS =================
+        function renderFeed() {
+            const grid = document.getElementById('feedGrid');
+            const dummyPosts = [
+                { user: "BunnyLover", text: "Look at this fluffy friend! #bunny #cute", img: "https://picsum.photos/seed/bun/400/300" },
+                { user: "StarDust", text: "Cosmic vibes tonight ✨ #space #art", img: "https://picsum.photos/seed/cosmos/400/500" }
+            ];
+
+            dummyPosts.forEach(p => {
+                const article = document.createElement('article');
+                article.className = 'glass-panel post-card';
+                article.innerHTML = `
+                    <div class="post-header">
+                        <img src="https://picsum.photos/seed/${p.user}/50/50" class="avatar-small">
+                        <div><strong>${p.user}</strong></div>
+                    </div>
+                    <div class="post-content"><img src="${p.img}"></div>
+                    <div class="post-body-text">${processHashtags(p.text)}</div>
+                `;
+                grid.appendChild(article);
+            });
+        }
+
+        function processHashtags(text) {
+            // Regex to find #words and wrap them in span
+            return text.replace(/#(\w+)/g, '<span class="hashtag">#$1</span>');
+        }
+
+        function createPost() {
+            const input = document.getElementById('postInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const grid = document.getElementById('feedGrid');
+            const article = document.createElement('article');
+            article.className = 'glass-panel post-card';
+            
+            // Random image for simulation
+            const seed = Math.floor(Math.random() * 1000);
+            
+            article.innerHTML = `
+                <div class="post-header">
+                    <img src="https://picsum.photos/seed/me/50/50" class="avatar-small">
+                    <div><strong>${currentUser}</strong></div>
+                </div>
+                <div class="post-content"><img src="https://picsum.photos/seed/${seed}/400/${Math.random() > 0.5 ? 300 : 500}"></div>
+                <div class="post-body-text">${processHashtags(text)}</div>
+            `;
+            
+            grid.prepend(article);
+            input.value = "";
+            showToast("Posted!");
+        }
+
+        // ================= GROUP CHAT =================
+        function handleChatKey(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const chatBox = document.getElementById('chatMessages');
+            
+            // My Message
+            const myMsgDiv = document.createElement('div');
+            myMsgDiv.className = 'message msg-me';
+            myMsgDiv.innerText = msg;
+            chatBox.appendChild(myMsgDiv);
+
+            input.value = "";
+            chatBox.scrollTop = chatBox.scrollHeight; // Auto scroll
+
+            // Simulate reply
+            setTimeout(() => {
+                const replyDiv = document.createElement('div');
+                replyDiv.className = 'message msg-other';
+                replyDiv.innerHTML = `<strong>PastelDream:</strong> That's so cool! 😍`;
+                chatBox.appendChild(replyDiv);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 1500);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>
